@@ -178,6 +178,15 @@ export function createRenderer(canvas) {
     drawBall(state);
     for (const pt of state.particles) { ctx.globalAlpha = Math.max(0, pt.life / pt.max); ctx.fillStyle = pt.color; ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size); }
     ctx.globalAlpha = 1;
+    if (state.screen === 'goal') {
+      // Expanding shockwave ring out of the goal mouth the ball crossed.
+      const gx = state.lastScorer === 0 ? PITCH.right : PITCH.left;
+      const age = 2.6 - Math.max(0, state.timer);
+      ctx.strokeStyle = state.lastScorer === 0 ? 'rgba(25,215,232,0.55)' : 'rgba(240,61,85,0.55)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(gx, 380, 30 + age * 150, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(gx, 380, 16 + age * 95, 0, 7); ctx.stroke();
+    }
     drawHud(state, charge); vignette();
 
     if (state.screen === 'title') panel('NEON DERBY', ['Top-down 5v5 arcade soccer under the floodlights.', 'Cyan vs Crimson — two halves, most goals wins.', 'Move WASD · Sprint SHIFT · Shoot SPACE · Pass J'], 'CLICK OR PRESS ENTER TO KICK OFF', COLORS.cyan);

@@ -25,10 +25,12 @@ export function stageShot(name, world) {
     world.giveBall(cyan[4]);
     cyan[4].x = 905; cyan[4].y = 342; cyan[4].face = 1;
     cyan[3].x = 815; cyan[3].y = 452;
-    cyan[2].x = 700; cyan[2].y = 250;
+    cyan[2].x = 742; cyan[2].y = 268;
+    cyan[1].x = 655; cyan[1].y = 505;
     red[3].x = 985; red[3].y = 360;
     red[2].x = 1020; red[2].y = 265;
     red[1].x = 1085; red[1].y = 430;
+    red[4].x = 960; red[4].y = 478;
     s.ball.x = 924; s.ball.y = 344;
     s.controlled = cyan[4];
   } else if (name === 'goal') {

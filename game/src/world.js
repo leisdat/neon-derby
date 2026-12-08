@@ -141,7 +141,7 @@ export function createWorld(random) {
       const dir = attackDir(p.team);
       const gx = dir === 1 ? PITCH.right : PITCH.left;
       const distGoal = Math.abs(gx - p.x);
-      if (distGoal < 235) { if (p.kickCd <= 0) doShoot(p, 0.55 + random() * 0.4, null); }
+      if (distGoal < 215) { if (p.kickCd <= 0) doShoot(p, 0.32 + random() * 0.3, null); }
       else if (random() < 0.006 && p.kickCd <= 0) doPass(p);
       else movePlayer(p, gx, 380 + Math.sin(p.index * 2.1) * 60, AI_SPRINT * (0.72 + p.stamina * 0.28), dt);
       return;
@@ -265,14 +265,22 @@ export function createWorld(random) {
         if (ball.x < PITCH.left - 24 || ball.x > PITCH.right + 24) { ball.vx = 0; ball.vy = 0; }
       }
       ball.freeTimer -= dt;
-      // Pickup
-      if (ball.freeTimer <= 0 && Math.hypot(ball.vx, ball.vy) < 560) {
+      // Interception: outfielders can only trap a ball moving under 560 px/s, but a
+      // goalkeeper can always get a body on a shot — hard ones are parried, not caught.
+      if (ball.freeTimer <= 0) {
+        const speed = Math.hypot(ball.vx, ball.vy);
         let best = null; let bd = PLAYER_RADIUS + BALL_RADIUS + 5;
-        for (const p of players) { const d = distance(p.x, p.y, ball.x, ball.y); if (d < bd && p.kickCd <= 0) { bd = d; best = p; } }
+        for (const p of players) {
+          if (p.kickCd > 0) continue;
+          if (p.role !== 'GK' && speed >= 560) continue;
+          const d = distance(p.x, p.y, ball.x, ball.y);
+          if (d < bd) { bd = d; best = p; }
+        }
         if (best) {
-          // GK catch on hard shots inside box sometimes parries
-          if (best.role === 'GK' && Math.hypot(ball.vx, ball.vy) > 330 && random() < 0.45) { ball.vx = -ball.vx * 0.4; ball.vy = (random() - 0.5) * 320; ball.freeTimer = 0.3; events |= EV_TACKLE; }
-          else giveBall(best);
+          if (best.role === 'GK' && speed > 330) {
+            if (random() < 0.68) { ball.vx = -ball.vx * 0.38; ball.vy = (random() - 0.5) * 340; ball.freeTimer = 0.3; spawnParticles(ball.x, ball.y, '#ffffff', 8, 90); events |= EV_TACKLE; }
+            else giveBall(best);
+          } else giveBall(best);
         }
       }
     }
