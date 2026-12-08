@@ -33,7 +33,7 @@ if (shotName) {
         audio.unlock(); audio.click();
         if (state.screen === 'title') { world.startMatch(); audio.whistle(false); status.textContent = 'Match started.'; }
       }
-      if (a === 'restart' && state.screen === 'fulltime') { world.startMatch(); audio.whistle(false); }
+      if (a === 'restart' && state.screen === 'fulltime') { world.startMatch(); audio.whistle(false); status.textContent = 'Match restarted.'; }
       if (a === 'shootDown') spaceHeldAt = performance.now();
       if (a === 'shootUp' || a === 'pointerUp') spaceHeldAt = null;
     }

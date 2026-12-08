@@ -216,6 +216,17 @@ export function createWorld(random) {
       if (ball.owner && ball.owner.team !== 0) events |= tryTackle(ctrl);
     } else input.take();
 
+    // A goalkeeper who catches the ball punts it upfield after a short hold —
+    // otherwise the presser would tackle him on his own line again and again.
+    if (ball.owner && ball.owner.role === 'GK') {
+      const gk = ball.owner;
+      gk.gkHold = (gk.gkHold || 0) + dt;
+      if (gk.gkHold > 0.7 && gk.kickCd <= 0) {
+        gk.gkHold = 0;
+        events |= kickBall(gk, gk.x + attackDir(gk.team) * 430, 380 + (random() - 0.5) * 280, 650, EV_KICK);
+      }
+    } else if (ball.owner) ball.owner.gkHold = 0;
+
     for (const p of players) {
       p.tackleCd = Math.max(0, p.tackleCd - dt); p.kickCd = Math.max(0, p.kickCd - dt);
       if (p !== ctrl) { updateAI(p, dt); p.bob += dt * (Math.hypot(p.vx, p.vy) > 20 ? 10 : 2); p.stamina = clamp(p.stamina + STAMINA_REGEN * dt * 0.6, 0.35, 1); }
